@@ -1,26 +1,21 @@
-import React from 'react';
 import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
-
-import Header from './components/Header.jsx';
+import Header from "./components/Header";
 import Home from "./pages/Home";
-import Footer from "./components/Footer.jsx";
 import Personal from "./pages/Personal";
-
-
-console.log('App.tsx: Rendering App component...');
+import Footer from "./components/Footer";
 
 const App = () => {
     return (
-        <div className="main-content">
-            <Router>
+        <Router> {/* Router should wrap everything */}
+            <div className="main-content">
                 <Header/>
                 <Routes>
                     <Route path="/" element={<Home/>}/>
                     <Route path="/personal" element={<Personal/>}/>
                 </Routes>
                 <Footer/>
-            </Router>
-        </div>
+            </div>
+        </Router>
     );
 };
 
