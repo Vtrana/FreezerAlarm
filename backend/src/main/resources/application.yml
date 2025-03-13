@@ -21,8 +21,8 @@ spring:
    client:
     registration:
      google:
-      client-id: 879966526770-k6ne16qhmqaa5171ba0h476cmpq53gpu.apps.googleusercontent.com
-      client-secret: REMOVED
+      client-id:
+      client-secret:
       scope:
        - email
        - profile
