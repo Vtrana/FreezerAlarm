@@ -24,7 +24,6 @@ target/
 *.ipr
 *~
 
-
 # NetBeans
 /nbproject/private/
 /nbbuild/
@@ -38,7 +37,8 @@ target/
 
 # Environment Variables
 **/.env
-**/.env.production
+**/.env.*
+!**/.env.example
 
 
 # Logs

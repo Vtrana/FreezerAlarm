@@ -1,0 +1,44 @@
+# Environment Variables
+.env
+.env.*
+
+# Git / IDE
+.git
+.gitignore
+.github
+.idea
+.vscode
+*.iml
+*.ipr
+*.iws
+
+# Build outputs (host-side
+target/
+build/
+out/
+
+# Logs & temp
+*.log
+logs/
+tmp/
+*.tmp
+
+# Test & dev-only
+**/src/test/
+**/*.md
+HELP.md
+README.md
+.github/
+.idea/
+.git/
+.DS_Store/
+.DS_Store
+Thumbs.db
+
+# 🧰 Docker / compose files
+docker-compose.yml
+compose.yaml
+
+# 🧱 Node / frontend
+node_modules/
+dist/
