@@ -3,16 +3,13 @@ spring:
     name: backend
   main:
     banner-mode: off
-  config:
-    import: optional:file:.env
+
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
     generate-ddl: true
-  #  docker:
-  #    compose:
-  #      file: backend/compose.yaml
+
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${DB_USER}
@@ -20,8 +17,8 @@ spring:
     url: ${DB_URL}
 
     hikari:
-      initialization-fail-timeout: -1   # ⬅️ DO NOT fail fast
-      connection-timeout: 30000          # 30s per attempt
+      initialization-fail-timeout: -1   # DO NOT fail fast
+      connection-timeout: 30000         # 30s per attempt
       validation-timeout: 5000
       maximum-pool-size: 10
   security:
