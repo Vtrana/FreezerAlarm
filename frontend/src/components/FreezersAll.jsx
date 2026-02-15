@@ -35,7 +35,7 @@ const FreezersAll = () => {
         const fetchRoleIfNeeded = async () => {
             if (!role) {
                 try {
-                    const res = await fetch("http://localhost:8000/api/auth/role", {
+                    const res = await fetch("/api/auth/role", {
                         credentials: "include"
                     });
                     if (res.ok) {
@@ -74,7 +74,7 @@ const FreezersAll = () => {
 
     const handleAddFreezer = async (freezerData) => {
         if (!freezerData.number || !freezerData.room) {
-            return { ok: false, message: "Freezer number and room are required." };
+            return {ok: false, message: "Freezer number and room are required."};
         }
 
         try {
@@ -83,16 +83,16 @@ const FreezersAll = () => {
             const updatedFreezers = await fetchAllFreezersWithUsers();
             setFreezers(updatedFreezers);
 
-            setNewFreezer({ number: "", room: "", address: "", type: "", file: "" });
+            setNewFreezer({number: "", room: "", address: "", type: "", file: ""});
             formRef.current?.resetCheckboxes();
 
             setSuccessMessage(`✅ Freezer ${created.number} added successfully!`);
             setTimeout(() => setSuccessMessage(""), 3000);
 
-            return { ok: true }; // success
+            return {ok: true}; // success
         } catch (err) {
             console.error("Failed to create freezer:", err);
-            return { ok: false, message: err.message || "Failed to add freezer." };
+            return {ok: false, message: err.message || "Failed to add freezer."};
         }
     };
 
