@@ -37,7 +37,6 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/",
                                 "/index.html",
-                                "/favicon.ico",
                                 "/assets/**",
                                 "/static/**"
                         ).permitAll()
