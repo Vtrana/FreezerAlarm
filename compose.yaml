@@ -1,71 +1,8 @@
-volumes:
-  mysql_alarm_data:
-
-networks:
-  frontend-net:
-  backend-net:
-
-services:
-  mysql:
-    image: mysql:8.3.0
-    container_name: mysql
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-    volumes:
-      - mysql_alarm_data:/var/lib/mysql
-    healthcheck:
-      test: [ "CMD-SHELL", "mysqladmin ping -h localhost || exit 1" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    # REMOVE on EC2
-    ports:
-      - "3306:3306"
-    networks:
-      - backend-net
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: backend
-    restart: unless-stopped
-    depends_on:
-      mysql:
-        condition: service_healthy
-    env_file:
-      - .env
-    environment:
-      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - "8000:8000"
-    networks:
-      - backend-net
-      - frontend-net
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        VITE_API_URL: ${VITE_API_URL}
-    container_name: frontend
-    restart: unless-stopped
-    ports:
-      - "5173:80"
-    networks:
-      - frontend-net
-
 #volumes:
 #  mysql_alarm_data:
 #
 #networks:
+#  frontend-net:
 #  backend-net:
 #
 #services:
@@ -73,7 +10,6 @@ services:
 #    image: mysql:8.3.0
 #    container_name: mysql
 #    restart: unless-stopped
-#    #command: --default-authentication-plugin=mysql_native_password
 #    environment:
 #      MYSQL_DATABASE: ${DB_NAME}
 #      MYSQL_USER: ${DB_USER}
@@ -82,15 +18,15 @@ services:
 #    volumes:
 #      - mysql_alarm_data:/var/lib/mysql
 #    healthcheck:
-#      test: [ "CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD} || exit 1" ]
+#      test: [ "CMD-SHELL", "mysqladmin ping -h localhost || exit 1" ]
 #      interval: 10s
 #      timeout: 5s
-#      retries: 10
-#    networks:
-#      - backend-net
+#      retries: 5
 #    # REMOVE on EC2
 #    ports:
 #      - "3306:3306"
+#    networks:
+#      - backend-net
 #
 #  backend:
 #    build:
@@ -111,3 +47,67 @@ services:
 #      - "8000:8000"
 #    networks:
 #      - backend-net
+#      - frontend-net
+#
+#  frontend:
+#    build:
+#      context: ./frontend
+#      dockerfile: Dockerfile
+#      args:
+#        VITE_API_URL: ${VITE_API_URL}
+#    container_name: frontend
+#    restart: unless-stopped
+#    ports:
+#      - "5173:80"
+#    networks:
+#      - frontend-net
+
+volumes:
+  mysql_alarm_data:
+
+networks:
+  backend-net:
+
+services:
+  mysql:
+    image: mysql:8.3.0
+    container_name: mysql
+    restart: unless-stopped
+    #command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_alarm_data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD} || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend-net
+    # REMOVE on EC2
+    ports:
+      - "3306:3306"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8000:8000"
+    networks:
+      - backend-net
