@@ -37,7 +37,7 @@ Thumbs.db
 
 # 🧰 Docker / compose files
 docker-compose.yml
-compose.yaml
+../compose.yaml
 
 # 🧱 Node / frontend
 node_modules/
