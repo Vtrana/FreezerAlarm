@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const API = axios.create({
-    baseURL: 'http://localhost:8000/api',
+    baseURL: `${import.meta.env.VITE_API_URL}/api`,
     withCredentials: true
 });
 
@@ -57,51 +57,77 @@ export const deleteUser = async (id) => {
     try {
         await API.delete(`/users/${id}`);
         console.log("User deleted successfully.");
+        return {ok: true};
     } catch (error) {
         console.error("Error deleting user:", error.response ? error.response.data : error.message);
-        throw normErr(err, "Error deleting user");
+        throw normErr(error, "Error deleting user");
     }
 };
 
-export async function fetchFreezerWithUsers(freezerNumber) {
-    try {
-        const response = await fetch(`http://localhost:8000/api/freezers/number/${freezerNumber}/with-users`, {
-            method: "GET",
-            credentials: "include", // Ensure cookies/tokens are sent
-            headers: {
-                "Content-Type": "application/json"
-            }
-        });
+// export async function fetchFreezerWithUsers(freezerNumber) {
+//     try {
+//         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/freezers/number/${freezerNumber}/with-users`, {
+//             method: "GET",
+//             credentials: "include", // Ensure cookies/tokens are sent
+//             headers: {
+//                 "Content-Type": "application/json"
+//             }
+//         });
+//
+//         if (response.status === 401) {
+//             alert("You must be logged in to view this content.");
+//             window.location.href = `${import.meta.env.VITE_API_URL}/oauth2/authorization/google`;
+//             return;
+//         }
+//
+//         if (!response.ok) {
+//             let serverMsg = "";
+//             try {
+//                 const data = await response.clone().json();
+//                 serverMsg = data?.message || data?.error || "";
+//             } catch {
+//                 serverMsg = (await response.text()).trim();
+//             }
+//
+//             if (response.status === 404) {
+//                 throw new Error(
+//                     serverMsg || `Freezer with number ${freezerNumber} does not exist.`
+//                 );
+//             }
+//
+//             throw new Error(serverMsg || `Error fetching freezer: ${response.statusText}`);
+//         }
+//
+//         return await response.json();
+//     } catch (error) {
+//         throw new Error(error?.message || "Error fetching freezer");
+//     }
+// }
 
-        if (response.status === 401) {
-            alert("You must be logged in to view this content.");
-            window.location.href = "http://localhost:8000/oauth2/authorization/google";
+export const fetchFreezerWithUsers = async (freezerNumber) => {
+    try {
+        const response = await API.get(
+            `/freezers/number/${freezerNumber}/with-users`
+        );
+        return response.data;
+    } catch (error) {
+        if (error.response?.status === 401) {
+            window.location.href =
+                `${import.meta.env.VITE_API_URL}/oauth2/authorization/google`;
             return;
         }
 
-        if (!response.ok) {
-            let serverMsg = "";
-            try {
-                const data = await response.clone().json();
-                serverMsg = data?.message || data?.error || "";
-            } catch {
-                serverMsg = (await response.text()).trim();
-            }
-
-            if (response.status === 404) {
-                throw new Error(
-                    serverMsg || `Freezer with number ${freezerNumber} does not exist.`
-                );
-            }
-
-            throw new Error(serverMsg || `Error fetching freezer: ${response.statusText}`);
+        if (error.response?.status === 404) {
+            throw normErr(
+                error,
+                `Freezer with number ${freezerNumber} does not exist.`
+            );
         }
 
-        return await response.json();
-    } catch (err) {
-        throw new Error(err?.message || "Error fetching freezer");
+        throw normErr(error, "Error fetching freezer");
     }
-}
+};
+
 
 export const fetchAllFreezersWithUsers = async () => {
     try {
@@ -109,7 +135,7 @@ export const fetchAllFreezersWithUsers = async () => {
         return response.data;
     } catch (error) {
         console.error("Error fetching freezers:", error.response ? error.response.data : error.message);
-        throw normErr(err, "Could not fetch freezers");
+        throw normErr(error, "Could not fetch freezers");
     }
 
 };
@@ -139,14 +165,14 @@ export const updateFreezerWithUsers = async (id, updatedData, userIds) => {
         console.log("Combined update response:", response.data);
         return response.data;
     } catch (error) {
-        throw normErr(err, "Failed to update freezer.");
+        throw normErr(error, "Failed to update freezer.");
     }
 };
 
 export const deleteFreezer = async (id) => {
     try {
         await API.delete(`/freezers/${id}`);
-        return { ok: true };
+        return {ok: true};
     } catch (error) {
         throw normErr(error, "Server error while deleting freezer.");
     }
@@ -176,13 +202,22 @@ export const createFreezer = async (freezerData) => {
     }
 };
 
-export async function fetchUserByName(username) {
-    const response = await fetch(`http://localhost:8000/api/users/by-name/${username}`, {
-        credentials: "include"
-    });
-    if (!response.ok) throw new Error("Failed to fetch user");
-    return await response.json();
-}
+// export async function fetchUserByName(username) {
+//     const response = await fetch(`${import.meta.env.VITE_API_URL}/api/users/by-name/${username}`, {
+//         credentials: "include"
+//     });
+//     if (!response.ok) throw new Error("Failed to fetch user");
+//     return await response.json();
+// }
+
+export const fetchUserByName = async (username) => {
+    try {
+        const response = await API.get(`/users/by-name/${username}`);
+        return response.data;
+    } catch (error) {
+        throw normErr(error, "Failed to fetch user");
+    }
+};
 
 export const fetchFreezersByUser = async (userId) => {
     try {
@@ -191,7 +226,8 @@ export const fetchFreezersByUser = async (userId) => {
         return response.data; // Return the freezers list assigned to this user
     } catch (error) {
         console.error("Error fetching freezers by user:", error.response ? error.response.data : error.message);
-        throw error; // Rethrow the error to be handled by the calling component
+        //throw error; // Rethrow the error to be handled by the calling component
+        throw normErr(error, "Failed to fetch freezers by user");
     }
 };
 
@@ -202,22 +238,38 @@ export const deleteFreezerFromUser = async (userId, freezerId) => {
         console.log("Freezer successfully deleted from user");
     } catch (error) {
         console.error("Error deleting freezer from user:", error.response ? error.response.data : error.message);
-        throw error;
+        //throw error;
+        throw normErr(error, "Failed to delete freezer from user");
     }
 };
 
-export async function sendEmail(payload) {
-    const response = await fetch("/api/email/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-    });
+// export async function sendEmail(payload) {
+//     const response = await fetch("/api/email/send", {
+//         method: "POST",
+//         headers: {"Content-Type": "application/json"},
+//         body: JSON.stringify(payload),
+//     });
+//
+//     const message = await response.text();
+//
+//     return {
+//         ok: response.ok,
+//         status: response.status,
+//         message: message,
+//     };
+// }
 
-    const message = await response.text();
+export const sendEmail = async (payload) => {
+    try {
+        const response = await API.post(`/email/send`, payload);
+        return {
+            ok: true,
+            status: response.status,
+            message: response.data,
+        };
+    } catch (error) {
+        throw normErr(error, "Failed to send email");
+    }
+};
 
-    return {
-        ok: response.ok,
-        status: response.status,
-        message: message,
-    };
-}
+export {API, normErr};

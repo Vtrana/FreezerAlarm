@@ -126,7 +126,7 @@ public class UserController {
             return ResponseEntity.ok(userMapper.toUserDTO(updatedUser));
 
         } catch (Exceptions.UserAlreadyExistsException e) {
-            // ✅ Catch custom exception and send a friendly 409 response
+            // Catch custom exception and send a friendly 409 response
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of(
                             "error", "duplicate",
