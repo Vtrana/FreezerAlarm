@@ -34,13 +34,17 @@ public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler 
         HttpSession session = request.getSession();
         String preAuthorizedEmail = (String) session.getAttribute("preAuthorizedEmail");
 
-        logger.info("Google login: " + name + " <" + email + ">");
-        logger.info("Pre-authorized email in session: " + preAuthorizedEmail);
+        logger.info("✅ OAuth login attempt started");
+
+        final String frontendUrl = (System.getenv("FRONTEND_URL") == null ||
+                System.getenv("FRONTEND_URL").isBlank())
+                ? "http://localhost:8000"
+                : System.getenv("FRONTEND_URL");
 
         if (email == null || preAuthorizedEmail == null || !preAuthorizedEmail.equalsIgnoreCase(email)) {
             logger.warn("❌ Email mismatch or missing.");
             session.invalidate();
-            response.sendRedirect("http://localhost:5173/unauthorized");
+            response.sendRedirect(frontendUrl + "/unauthorized");
             return;
         }
 
@@ -52,14 +56,14 @@ public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler 
 
             logger.info("✅ Authenticated user: " + user.getName() + ", role: " + user.getRole());
             try {
-                response.sendRedirect("http://localhost:5173/freezers");
+                response.sendRedirect(frontendUrl + "/freezers");
             } catch (Exception e) {
                 logger.error("Failed to redirect after login", e);
             }
         }, () -> {
             logger.warn("❌ OAuth2 login attempt failed: email '{}' not found in database.", email);
             try {
-                response.sendRedirect("http://localhost:5173/unauthorized");
+                response.sendRedirect(frontendUrl + "/unauthorized");
             } catch (Exception e) {
                 logger.error("🔁 Redirect to unauthorized page failed for '{}'", email, e);
             }

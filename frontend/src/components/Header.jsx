@@ -24,7 +24,7 @@ const Header = () => {
             // If sessionStorage missing, fetch from backend
             if (!loggedIn || !storedRole) {
                 try {
-                    const res = await fetch("http://localhost:8000/api/auth/session-user", {
+                    const res = await fetch("/api/auth/session-user", {
                         credentials: "include"
                     });
 
@@ -76,7 +76,7 @@ const Header = () => {
         sessionStorage.removeItem("role");
         sessionStorage.removeItem("username");
         sessionStorage.clear();// removes everything
-        window.location.href = "http://localhost:8000/logout";
+        window.location.href = "/logout";
     };
 
     return (

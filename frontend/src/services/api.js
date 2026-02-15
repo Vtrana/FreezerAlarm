@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+// const API = axios.create({
+//     baseURL: `${import.meta.env.VITE_API_URL}/api`,
+//     withCredentials: true
+// });
+
 const API = axios.create({
-    baseURL: `${import.meta.env.VITE_API_URL}/api`,
+    baseURL: "/api",
     withCredentials: true
 });
 
@@ -64,46 +69,6 @@ export const deleteUser = async (id) => {
     }
 };
 
-// export async function fetchFreezerWithUsers(freezerNumber) {
-//     try {
-//         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/freezers/number/${freezerNumber}/with-users`, {
-//             method: "GET",
-//             credentials: "include", // Ensure cookies/tokens are sent
-//             headers: {
-//                 "Content-Type": "application/json"
-//             }
-//         });
-//
-//         if (response.status === 401) {
-//             alert("You must be logged in to view this content.");
-//             window.location.href = `${import.meta.env.VITE_API_URL}/oauth2/authorization/google`;
-//             return;
-//         }
-//
-//         if (!response.ok) {
-//             let serverMsg = "";
-//             try {
-//                 const data = await response.clone().json();
-//                 serverMsg = data?.message || data?.error || "";
-//             } catch {
-//                 serverMsg = (await response.text()).trim();
-//             }
-//
-//             if (response.status === 404) {
-//                 throw new Error(
-//                     serverMsg || `Freezer with number ${freezerNumber} does not exist.`
-//                 );
-//             }
-//
-//             throw new Error(serverMsg || `Error fetching freezer: ${response.statusText}`);
-//         }
-//
-//         return await response.json();
-//     } catch (error) {
-//         throw new Error(error?.message || "Error fetching freezer");
-//     }
-// }
-
 export const fetchFreezerWithUsers = async (freezerNumber) => {
     try {
         const response = await API.get(
@@ -112,8 +77,7 @@ export const fetchFreezerWithUsers = async (freezerNumber) => {
         return response.data;
     } catch (error) {
         if (error.response?.status === 401) {
-            window.location.href =
-                `${import.meta.env.VITE_API_URL}/oauth2/authorization/google`;
+            window.location.href = "/oauth2/authorization/google";
             return;
         }
 

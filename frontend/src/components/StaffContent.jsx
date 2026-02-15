@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, {useEffect, useState} from "react";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
-import { Navigate } from "react-router-dom";
+import {Navigate} from "react-router-dom";
 import {
     fetchUsers,
     updateUser,
@@ -22,7 +22,7 @@ import UserCard from "./UserCard";
 const asArray = (v) => (Array.isArray(v) ? v : []);
 
 const StaffContent = () => {
-    const [message, setMessage] = useState({ text: "", kind: "" }); // top banner (Add form only)
+    const [message, setMessage] = useState({text: "", kind: ""}); // top banner (Add form only)
     const [deletingUserId, setDeletingUserId] = useState(null);
     const [deletedUserIds, setDeletedUserIds] = useState([]);
     const [users, setUsers] = useState([]);
@@ -52,11 +52,11 @@ const StaffContent = () => {
 
     // -------- row message helpers --------
     const showRowMsg = (userId, text, kind = "info", ttl = 3000) => {
-        setRowMessages((prev) => ({ ...prev, [userId]: { text, kind } }));
+        setRowMessages((prev) => ({...prev, [userId]: {text, kind}}));
         if (ttl) {
             setTimeout(() => {
                 setRowMessages((prev) => {
-                    const next = { ...prev };
+                    const next = {...prev};
                     delete next[userId];
                     return next;
                 });
@@ -74,9 +74,9 @@ const StaffContent = () => {
                     data.map(async (user) => {
                         try {
                             const freezers = await fetchFreezersByUser(user.id);
-                            return { ...user, freezers: asArray(freezers) };
+                            return {...user, freezers: asArray(freezers)};
                         } catch {
-                            return { ...user, freezers: [] };
+                            return {...user, freezers: []};
                         }
                     })
                 );
@@ -93,7 +93,7 @@ const StaffContent = () => {
 
     useEffect(() => {
         if (message.text) {
-            const hideTimer = setTimeout(() => setMessage({ text: "", kind: "" }), 3000);
+            const hideTimer = setTimeout(() => setMessage({text: "", kind: ""}), 3000);
             return () => clearTimeout(hideTimer);
         }
     }, [message]);
@@ -102,7 +102,7 @@ const StaffContent = () => {
         const fetchRoleIfNeeded = async () => {
             if (!role) {
                 try {
-                    const res = await fetch("http://localhost:8000/api/auth/role", {
+                    const res = await fetch("/api/auth/role", {
                         credentials: "include",
                     });
                     if (res.ok) {
@@ -125,18 +125,18 @@ const StaffContent = () => {
     const confirmDelete = (userId) => setDeletingUserId(userId);
 
     const handleEditChange = (e, userId) => {
-        const { name, value } = e.target;
+        const {name, value} = e.target;
         setDrafts((prev) => ({
             ...prev,
             [userId]: {
                 ...(prev[userId] || {}),
-                [name]: sanitizeByField(name, value, { live: true }),
+                [name]: sanitizeByField(name, value, {live: true}),
             },
         }));
         // clear field's error as user types
         setEditErrors((prev) => ({
             ...prev,
-            [userId]: { ...(prev[userId] || {}), [name]: "" },
+            [userId]: {...(prev[userId] || {}), [name]: ""},
         }));
     };
 
@@ -145,17 +145,17 @@ const StaffContent = () => {
         const e164 = digits ? `+${digits}` : "";
         setDrafts((prev) => ({
             ...prev,
-            [userId]: { ...(prev[userId] || {}), phone_number: e164 },
+            [userId]: {...(prev[userId] || {}), phone_number: e164},
         }));
         setEditErrors((prev) => ({
             ...prev,
-            [userId]: { ...(prev[userId] || {}), phone_number: "" },
+            [userId]: {...(prev[userId] || {}), phone_number: ""},
         }));
     };
 
     // confirmation for removing a freezer (inline)
     const askRemoveFreezer = (userId, freezerId) => {
-        setConfirmingFreezer({ userId, freezerId });
+        setConfirmingFreezer({userId, freezerId});
     };
     const cancelRemoveFreezer = () => setConfirmingFreezer(null);
 
@@ -199,15 +199,15 @@ const StaffContent = () => {
     const handleSave = async (userId) => {
         const original = users.find((u) => u.id === userId);
         const draft = drafts[userId] || {};
-        const candidate = { ...original, ...draft };
+        const candidate = {...original, ...draft};
 
         // run unified validator
-        const { cleaned, errors, valid } = validateUser(candidate, {
+        const {cleaned, errors, valid} = validateUser(candidate, {
             mode: "edit",
             original,
         });
         if (!valid) {
-            setEditErrors((prev) => ({ ...prev, [userId]: errors }));
+            setEditErrors((prev) => ({...prev, [userId]: errors}));
             return;
         }
 
@@ -225,17 +225,17 @@ const StaffContent = () => {
         try {
             const updated = await updateUser(userId, payload);
             setUsers((prev) =>
-                prev.map((u) => (u.id === userId ? { ...u, ...updated } : u))
+                prev.map((u) => (u.id === userId ? {...u, ...updated} : u))
             );
             // clear edit mode/drafts/errors
             setEditingUserId(null);
             setDrafts((prev) => {
-                const n = { ...prev };
+                const n = {...prev};
                 delete n[userId];
                 return n;
             });
             setEditErrors((prev) => {
-                const n = { ...prev };
+                const n = {...prev};
                 delete n[userId];
                 return n;
             });
@@ -251,7 +251,7 @@ const StaffContent = () => {
             }
             setEditErrors((prev) => ({
                 ...prev,
-                [userId]: { ...(prev[userId] || {}), ...fieldErrs },
+                [userId]: {...(prev[userId] || {}), ...fieldErrs},
             }));
             if (!Object.keys(fieldErrs).length) {
                 showRowMsg(userId, `❌ ${err?.message || "Update failed."}`, "error");
@@ -259,13 +259,14 @@ const StaffContent = () => {
         }
     };
 
-    if (!role) return <Navigate to="/login" replace />;
+    if (!role) return <Navigate to="/login" replace/>;
 
     return (
         <main className="container py-4 px-1">
             <h2 className="text-center mb-2 mb-sm-4">Registered Personnel
                 <button className="sort-btn mx-3" onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}>
-                    {sortOrder === "asc" ? <i className="bi bi-sort-alpha-down"></i> : <i className="bi bi-sort-alpha-up"></i>}
+                    {sortOrder === "asc" ? <i className="bi bi-sort-alpha-down"></i> :
+                        <i className="bi bi-sort-alpha-up"></i>}
                 </button>
             </h2>
 
@@ -284,7 +285,7 @@ const StaffContent = () => {
             <div className="d-flex justify-content-center mb-2 mb-sm-3">
                 <button
                     className="btn mx-auto py-1"
-                    style={{ backgroundColor: "#5D8736", color: "white" }}
+                    style={{backgroundColor: "#5D8736", color: "white"}}
                     onClick={() => setShowAddForm(!showAddForm)}
                 >
                     {showAddForm ? "Hide Form" : "Add New User"}
@@ -295,8 +296,8 @@ const StaffContent = () => {
                 <AddUserForm
                     users={users}
                     roleOptions={[
-                        { value: "user", label: "user" },
-                        { value: "admin", label: "admin" },
+                        {value: "user", label: "user"},
+                        {value: "admin", label: "admin"},
                     ]}
                     onUserCreated={(createdWithFreezers) => {
                         setUsers(prev => [...prev, createdWithFreezers]);
@@ -306,42 +307,42 @@ const StaffContent = () => {
                 />
             )}
 
-    {loading ? (
-        <div className="my-3">Loading users...</div>
-    ) : users.length > 0 ? (
-        <div>
-            {sortedUsers.map((u) =>
-                deletedUserIds.includes(u.id) ? (
-                    <div key={u.id} className="alert alert-success text-center my-2">
-                        ✅ User <strong>{u.name}</strong> deleted successfully!
-                    </div>
-                ) : (
-                <UserCard
-                    key={u.id}
-                    user={u}
+            {loading ? (
+                <div className="my-3">Loading users...</div>
+            ) : users.length > 0 ? (
+                <div>
+                    {sortedUsers.map((u) =>
+                        deletedUserIds.includes(u.id) ? (
+                            <div key={u.id} className="alert alert-success text-center my-2">
+                                ✅ User <strong>{u.name}</strong> deleted successfully!
+                            </div>
+                        ) : (
+                            <UserCard
+                                key={u.id}
+                                user={u}
 
-                    onUpdate={async (id, fields) => {
-                        const updated = await updateUser(id, fields);
-                        setUsers((prev) => prev.map(x => (x.id === id ? { ...x, ...updated } : x)));
-                    }}
-                    onDelete={handleDelete}
+                                onUpdate={async (id, fields) => {
+                                    const updated = await updateUser(id, fields);
+                                    setUsers((prev) => prev.map(x => (x.id === id ? {...x, ...updated} : x)));
+                                }}
+                                onDelete={handleDelete}
 
-                    onRemoveFreezer={async (userId, freezerId) => {
-                        await deleteFreezerFromUser(userId, freezerId);
-                        setUsers(prev =>
-                            prev.map(x =>
-                                x.id === userId
-                                    ? { ...x, freezers: asArray(x.freezers).filter(f => f.id !== freezerId) }
-                                    : x
-                            )
-                        );
-                    }}
-                />
-            ))}
-        </div>
-    ) : (
-        !loading && <p className="text-center">No users found.</p>
-    )}
+                                onRemoveFreezer={async (userId, freezerId) => {
+                                    await deleteFreezerFromUser(userId, freezerId);
+                                    setUsers(prev =>
+                                        prev.map(x =>
+                                            x.id === userId
+                                                ? {...x, freezers: asArray(x.freezers).filter(f => f.id !== freezerId)}
+                                                : x
+                                        )
+                                    );
+                                }}
+                            />
+                        ))}
+                </div>
+            ) : (
+                !loading && <p className="text-center">No users found.</p>
+            )}
 
         </main>
     );

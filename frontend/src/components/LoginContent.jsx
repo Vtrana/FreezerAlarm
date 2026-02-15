@@ -1,6 +1,6 @@
 import React, {useState} from "react";
 import axios from "axios"; // Import axios to make API requests
-import { sanitizeByField } from "../services/utils";
+import {sanitizeByField} from "../services/utils";
 
 const LoginContent = () => {
     const [formData, setFormData] = useState({
@@ -13,17 +13,17 @@ const LoginContent = () => {
     const [isAuthorized, setIsAuthorized] = useState(false);
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
+        const {name, value} = e.target;
 
         let sanitized = value ?? "";
 
         if (name === "fullName") {
-            sanitized = sanitizeByField("name", sanitized, { live: true }); // ✅ map to "name"
+            sanitized = sanitizeByField("name", sanitized, {live: true}); // ✅ map to "name"
         } else if (name === "email") {
-            sanitized = sanitizeByField("email", sanitized, { live: true });
+            sanitized = sanitizeByField("email", sanitized, {live: true});
         }
 
-        setFormData(prev => ({ ...prev, [name]: sanitized }));
+        setFormData(prev => ({...prev, [name]: sanitized}));
     };
 
     // Handle form submission
@@ -37,7 +37,7 @@ const LoginContent = () => {
 
         try {
             setIsChecking(true);
-            const response = await axios.get("http://localhost:8000/api/auth/check-user", {
+            const response = await axios.get("/api/auth/check-user", {
                 params: {
                     name: formData.fullName.trim(),
                     email: formData.email.trim()
@@ -48,9 +48,9 @@ const LoginContent = () => {
             if (response.data === true) {
                 // ✅ Set session email on backend
                 await axios.post(
-                    "http://localhost:8000/api/auth/set-preauth-email",
-                    { email: formData.email.trim() },
-                    { withCredentials: true }
+                    "/api/auth/set-preauth-email",
+                    {email: formData.email.trim()},
+                    {withCredentials: true}
                 );
 
                 setIsAuthorized(true);
@@ -68,7 +68,7 @@ const LoginContent = () => {
     };
 
     const handleLogin = () => {
-        window.location.href = "http://localhost:8000/oauth2/authorization/google";
+        window.location.href = "/oauth2/authorization/google";
     };
 
     return (
@@ -143,11 +143,11 @@ const LoginContent = () => {
                     <div
                         role="alert"
                         className="my-1 my-sm-3 p-1 p-sm-2 text-center"
-                         style={{
-                             backgroundColor: isAuthorized ? "#D4EDDA" : "#F8D7DA",
-                             color: isAuthorized ? "#155724" : "#721C24",
-                             borderRadius: "5px"
-                         }}>
+                        style={{
+                            backgroundColor: isAuthorized ? "#D4EDDA" : "#F8D7DA",
+                            color: isAuthorized ? "#155724" : "#721C24",
+                            borderRadius: "5px"
+                        }}>
                         {message}
                     </div>
                 )}
