@@ -37,6 +37,7 @@ target/
 # Environment Variables
 **/.env
 **/.env.production
+!**/.env-example
 
 # Logs
 logs/
