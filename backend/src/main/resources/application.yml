@@ -41,6 +41,9 @@ spring:
     email-from: ${GMAIL_EMAIL_FROM}
     fallback-email: ${GMAIL_FALLBACK_EMAIL}
 
+frontend:
+  url: ${FRONTEND_URL}
+  
 server:
   port: 8000
 

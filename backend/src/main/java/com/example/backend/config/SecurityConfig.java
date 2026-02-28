@@ -4,6 +4,7 @@ import com.example.backend.config.CustomOAuth2SuccessHandler;
 import com.example.backend.controller.AuthController;
 import com.example.backend.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -28,6 +29,9 @@ public class SecurityConfig {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
+    @Value("${frontend.url}")
+    private String frontendUrl;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -48,7 +52,7 @@ public class SecurityConfig {
                         .successHandler(customOAuth2SuccessHandler)
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("http://localhost:5173")
+                        .logoutSuccessUrl(frontendUrl)
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                         .clearAuthentication(true)

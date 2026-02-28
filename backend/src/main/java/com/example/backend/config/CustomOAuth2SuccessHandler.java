@@ -4,6 +4,7 @@ import com.example.backend.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;   // ✅ NEW
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.slf4j.Logger;
@@ -15,8 +16,14 @@ import java.io.IOException;
 
 @Component
 public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler {
+
     private final UserRepository userRepository;
-    private static final Logger logger = LoggerFactory.getLogger(CustomOAuth2SuccessHandler.class);
+
+    @Value("${frontend.url}")   // ✅ NEW
+    private String frontendUrl; // ✅ NEW
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(CustomOAuth2SuccessHandler.class);
 
     public CustomOAuth2SuccessHandler(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -32,38 +39,50 @@ public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler 
         String name = oauthUser.getAttribute("name");
 
         HttpSession session = request.getSession();
-        String preAuthorizedEmail = (String) session.getAttribute("preAuthorizedEmail");
+        String preAuthorizedEmail =
+                (String) session.getAttribute("preAuthorizedEmail");
 
         logger.info("Google login: " + name + " <" + email + ">");
         logger.info("Pre-authorized email in session: " + preAuthorizedEmail);
 
-        if (email == null || preAuthorizedEmail == null || !preAuthorizedEmail.equalsIgnoreCase(email)) {
+        if (email == null ||
+                preAuthorizedEmail == null ||
+                !preAuthorizedEmail.equalsIgnoreCase(email)) {
+
             logger.warn("❌ Email mismatch or missing.");
             session.invalidate();
-            response.sendRedirect("http://localhost:5173/unauthorized");
+
+            // 🔁 CHANGED: use env instead of hardcoded localhost
+            response.sendRedirect(frontendUrl + "/unauthorized");
             return;
         }
 
         userRepository.findByEmail(email).ifPresentOrElse(user -> {
+
             session.setAttribute("isLoggedIn", "true");
             session.setAttribute("role", user.getRole());
             session.setAttribute("username", user.getName());
             session.setAttribute("email", user.getEmail());
 
-            logger.info("✅ Authenticated user: " + user.getName() + ", role: " + user.getRole());
+            logger.info("✅ Authenticated user: "
+                    + user.getName() + ", role: " + user.getRole());
+
             try {
-                response.sendRedirect("http://localhost:5173/freezers");
+                // 🔁 CHANGED: use env instead of hardcoded localhost
+                response.sendRedirect(frontendUrl + "/freezers");
             } catch (Exception e) {
                 logger.error("Failed to redirect after login", e);
             }
+
         }, () -> {
             logger.warn("❌ OAuth2 login attempt failed: email '{}' not found in database.", email);
+
             try {
-                response.sendRedirect("http://localhost:5173/unauthorized");
+                // 🔁 CHANGED: use env instead of hardcoded localhost
+                response.sendRedirect(frontendUrl + "/unauthorized");
             } catch (Exception e) {
                 logger.error("🔁 Redirect to unauthorized page failed for '{}'", email, e);
             }
         });
     }
-
 }
