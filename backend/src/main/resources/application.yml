@@ -10,11 +10,7 @@ spring:
       ddl-auto: update
     show-sql: true
     generate-ddl: true
-  docker:
-    compose:
-      file: backend/compose.yaml
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     url: ${DB_URL}
@@ -43,9 +39,9 @@ spring:
 
 frontend:
   url: ${FRONTEND_URL}
-  
+
 server:
-  port: 8000
+  port: ${PORT:8000}
 
 logging:
   level:
