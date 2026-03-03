@@ -19,8 +19,8 @@ public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler 
 
     private final UserRepository userRepository;
 
-    @Value("${frontend.url}")   // ✅ NEW
-    private String frontendUrl; // ✅ NEW
+    @Value("${frontend.url}")
+    private String frontendUrl;
 
     private static final Logger logger =
             LoggerFactory.getLogger(CustomOAuth2SuccessHandler.class);

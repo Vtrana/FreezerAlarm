@@ -7,22 +7,18 @@ const API = axios.create({
     baseURL: `${API_BASE}/api`,
     withCredentials: true
 });
-
-// GLOBAL 401 INTERCEPTOR
-API.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        if (error.response?.status === 401) {
-            console.warn("Unauthorized. Redirecting to login...");
-
-            window.location.href = "/oauth2/authorization/google";
-        }
-
-        return Promise.reject(error);
-    }
-);
+const redirectToLogin = () => {
+    const url = `${API_BASE}/oauth2/authorization/google`;
+    console.warn("Unauthorized. Redirecting to login...");
+    window.location.href = url;
+};
 
 const normErr = (error, fallback = "Unexpected error") => {
+    if (error?.response?.status === 401) {
+        redirectToLogin();
+        return; // stop further handling
+    }
+
     const msg =
         error?.response?.data?.message ||
         (typeof error?.response?.data === "string"

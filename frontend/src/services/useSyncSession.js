@@ -1,13 +1,21 @@
 import {useEffect, useState} from "react";
 import axios from "axios";
+import API from "./api";
 
 export const useSyncSession = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        const alreadyChecked = sessionStorage.getItem("sessionChecked");
+
+        if (alreadyChecked) {
+            setLoading(false);
+            return;
+        }
+
         const syncSession = async () => {
             try {
-                const res = await axios.get("http://localhost:8000/api/auth/session-user", {
+                const res = await API.get("/auth/session-user", {
                     withCredentials: true,
                 });
 
@@ -21,6 +29,7 @@ export const useSyncSession = () => {
                 } else {
                     sessionStorage.clear();
                 }
+                sessionStorage.setItem("sessionChecked", "true"); // ✅ prevent repeat
             } catch (err) {
                 console.error("Session fetch failed", err);
                 sessionStorage.clear();
@@ -31,6 +40,7 @@ export const useSyncSession = () => {
 
         syncSession();
     }, []);
+
 
     return loading;
 };
