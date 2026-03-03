@@ -1,7 +1,7 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import { vi } from "vitest";
+import {render, screen, fireEvent} from "@testing-library/react";
+import {vi} from "vitest";
 import HomeContent from "../../../src/components/HomeContent";
-import { BrowserRouter } from "react-router-dom";
+import {BrowserRouter} from "react-router-dom";
 
 // Mock useNavigate
 const mockNavigate = vi.fn();
@@ -22,7 +22,7 @@ describe("HomeContent", () => {
 
     const renderWithRouter = () => render(
         <BrowserRouter>
-            <HomeContent />
+            <HomeContent/>
         </BrowserRouter>
     );
 
@@ -35,21 +35,21 @@ describe("HomeContent", () => {
 
     test("shows login button when not logged in", () => {
         renderWithRouter();
-        const button = screen.getByRole("button", { name: /log in/i });
+        const button = screen.getByRole("button", {name: /log in/i});
         expect(button).toBeInTheDocument();
     });
 
     test("shows logout button when logged in", () => {
         sessionStorage.setItem("isLoggedIn", "true");
         renderWithRouter();
-        expect(screen.getByRole("button", { name: /logout/i })).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: /logout/i})).toBeInTheDocument();
     });
 
-    test("clicking login navigates to /create-account", () => {
+    test("clicking login navigates to /login", () => {
         renderWithRouter();
-        const loginBtn = screen.getByRole("button", { name: /log in/i });
+        const loginBtn = screen.getByRole("button", {name: /log in/i});
         fireEvent.click(loginBtn);
-        expect(mockNavigate).toHaveBeenCalledWith("/create-account");
+        expect(mockNavigate).toHaveBeenCalledWith("/login");
     });
 
     test("clicking logout clears session and redirects", () => {
@@ -57,10 +57,10 @@ describe("HomeContent", () => {
 
         // Simulate window.location for test
         delete window.location;
-        window.location = { href: "" };
+        window.location = {href: ""};
 
         renderWithRouter();
-        fireEvent.click(screen.getByRole("button", { name: /logout/i }));
+        fireEvent.click(screen.getByRole("button", {name: /logout/i}));
 
         expect(sessionStorage.getItem("isLoggedIn")).toBeNull();
         expect(window.location.href).toBe("http://localhost:8000/logout");

@@ -24,7 +24,7 @@ const HomeContent = () => {
     }, []);
 
     const handleLogin = () => {
-        navigate("/create-account");
+        navigate("/login");
     };
 
     const handleLogout = () => {

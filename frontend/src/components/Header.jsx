@@ -151,7 +151,7 @@ const Header = () => {
                                     Logout
                                 </a>
                             ) : (
-                                <a className="nav-link text-white fw-bold" href="/create-account">
+                                <a className="nav-link text-white fw-bold" href="/login">
                                     Login
                                 </a>
                             )}

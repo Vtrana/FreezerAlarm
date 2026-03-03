@@ -22,7 +22,7 @@ const App = () => {
                 <main className="flex-grow-1 d-flex flex-column">
                     <Routes>
                         <Route path="/" element={<Home/>}/>
-                        <Route path="/create-account" element={<Login/>}/>
+                        <Route path="/login" element={<Login/>}/>
                         <Route path="/confirmation" element={<AlertConfirmation/>}/>
                         <Route path="/unauthorized" element={<Unauthorized/>}/>
 
