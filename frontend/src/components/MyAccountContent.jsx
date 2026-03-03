@@ -1,23 +1,23 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, {useEffect, useState} from "react";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
-import { formatPhoneSE, sanitizeByField, validateUser } from "../services/utils";
+import {formatPhoneSE} from "../services/utils";
+import {API} from "../services/api";
 
-import { fetchUsers, updateUser, fetchAllFreezersWithUsers, fetchUserByName } from "../services/api";
+import {updateUser, fetchAllFreezersWithUsers, fetchUserByName} from "../services/api";
 
 const MyAccount = () => {
     const [user, setUser] = useState(null);
     const [freezers, setFreezers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState("");
-    const [draft, setDraft] = useState({ ...user });
+    const [draft, setDraft] = useState({});
     const [errors, setErrors] = useState({});
     const [editing, setEditing] = useState(false);
     const validatePhone = (phone) => /^\+46\d{9}$/.test(phone);
-    const [rowMessage, setRowMessage] = useState({ text: "", kind: "" });
+    const [rowMessage, setRowMessage] = useState({text: "", kind: ""});
 
-    const username = sessionStorage.getItem("username");
+    const [username, setUsername] = useState(sessionStorage.getItem("username"));
 
     const loadData = async () => {
         try {
@@ -48,15 +48,16 @@ const MyAccount = () => {
     useEffect(() => {
         const fetchSessionUser = async () => {
             try {
-                const res = await fetch("http://localhost:8000/api/auth/session-user", {
-                    credentials: "include",
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.username) sessionStorage.setItem("username", data.username);
-                    if (data.role) sessionStorage.setItem("role", data.role);
-                    if (data.isLoggedIn === "true") sessionStorage.setItem("isLoggedIn", "true");
+                const res = await API.get("/auth/session-user");
+                const data = res.data;
+
+                if (data.username) {
+                    sessionStorage.setItem("username", data.username);
+                    setUsername(data.username);
                 }
+                if (data.role) sessionStorage.setItem("role", data.role);
+                if (data.isLoggedIn === "true") sessionStorage.setItem("isLoggedIn", "true");
+
             } catch (err) {
                 console.error("Failed to fetch session user:", err);
             }
@@ -69,14 +70,19 @@ const MyAccount = () => {
         if (username) loadData();
     }, [username]);
 
+    useEffect(() => {
+        if (user) {
+            setDraft({...user});
+        }
+    }, [user]);
 
     // Directly return the content once data is loaded
-    if (loading) return null;
+    if (loading) return <p className="text-center mt-2">Loading...</p>;
 
-    if (!user) return <p className="text-danger text-center">User not found.</p>;
+    if (!user) return <p className="text-danger text-center mt-2">User not found.</p>;
 
     return (
-        <div className="container my-3 my-sm-4" style={{ maxWidth: "600px" }}>
+        <div className="container my-3 my-sm-4" style={{maxWidth: "600px"}}>
             <h3 className="mt-2 mt-sm-3 mb-2 text-center">My Account</h3>
 
             {message && <div className="alert alert-info text-center">{message}</div>}
@@ -84,12 +90,12 @@ const MyAccount = () => {
             {/* Main Content */}
             <div className="form-group mb-2 ">
                 <label><strong>Name</strong></label>
-                <input className="form-control py-1 py-sm-1.5" value={user.name} disabled />
+                <input className="form-control py-1 py-sm-1.5" value={user.name} disabled/>
             </div>
 
             <div className="form-group mb-2">
                 <label><strong>Email</strong></label>
-                <input className="form-control py-1 py-sm-1.5" value={user.email || ""} disabled />
+                <input className="form-control py-1 py-sm-1.5" value={user.email || ""} disabled/>
             </div>
 
             <div className="form-group mb-2">
@@ -101,14 +107,14 @@ const MyAccount = () => {
                             onlyCountries={["se"]}
                             disableDropdown
                             countryCodeEditable={false}
-                            masks={{ se: "..-... .. .." }}
+                            masks={{se: "..-... .. .."}}
                             placeholder="+46 XX-XXX XX XX"
                             value={draft.phone_number || ""}
                             onChange={(val) => {
                                 const digits = (val || "").replace(/\D/g, "");
                                 const e164 = digits ? `+${digits}` : "";
-                                setDraft((d) => ({ ...d, phone_number: e164 }));
-                                setErrors((e) => ({ ...e, phone_number: "" }));
+                                setDraft((d) => ({...d, phone_number: e164}));
+                                setErrors((e) => ({...e, phone_number: ""}));
                             }}
                             inputClass={`form-control ${errors.phone_number ? "is-invalid" : ""}`}
                             containerClass="w-100"
@@ -120,7 +126,7 @@ const MyAccount = () => {
                         <div className="mt-2">
                             <button
                                 className="btn btn-sm me-2"
-                                style={{ backgroundColor: "#7BAE3F", color: "white", border: "none" }}
+                                style={{backgroundColor: "#7BAE3F", color: "white", border: "none"}}
                                 onClick={async () => {
                                     if (!validatePhone(draft.phone_number)) {
                                         setErrors((e) => ({
@@ -131,7 +137,7 @@ const MyAccount = () => {
                                     }
 
                                     try {
-                                        const updatedUser = { ...user, phone_number: draft.phone_number };
+                                        const updatedUser = {...user, phone_number: draft.phone_number};
                                         await updateUser(user.id, updatedUser);
                                         setUser(updatedUser);
                                         setEditing(false);
@@ -147,9 +153,9 @@ const MyAccount = () => {
                             </button>
                             <button
                                 className="btn btn-sm"
-                                style={{ backgroundColor: "#6c757d", color: "white", border: "none" }}
+                                style={{backgroundColor: "#6c757d", color: "white", border: "none"}}
                                 onClick={() => {
-                                    setDraft({ ...user });
+                                    setDraft({...user});
                                     setErrors({});
                                     setEditing(false);
                                 }}
@@ -175,7 +181,7 @@ const MyAccount = () => {
                                 height: "100%",
                             }}
                             onClick={() => {
-                                setDraft({ ...user });
+                                setDraft({...user});
                                 setEditing(true);
                             }}
                         >
@@ -187,18 +193,18 @@ const MyAccount = () => {
 
             <div className="form-group mb-2">
                 <label><strong>Rank</strong></label>
-                <input className="form-control py-1 py-sm-1.5" value={user.user_rank || ""} disabled />
+                <input className="form-control py-1 py-sm-1.5" value={user.user_rank || ""} disabled/>
             </div>
 
             <div className="form-group mb-2">
                 <label><strong>Role</strong></label>
-                <input className="form-control py-1 py-sm-1.5" value={user.role} disabled />
+                <input className="form-control py-1 py-sm-1.5" value={user.role} disabled/>
             </div>
 
             <div className="form-group mb-2">
                 <label><strong>Assigned Freezers</strong></label>
                 {user.freezerIds.length > 0 ? (
-                    <table className="table table-sm table-bordered mt-2 text-center" style={{ width: "60%" }}>
+                    <table className="table table-sm table-bordered mt-2 text-center" style={{width: "60%"}}>
                         <thead className="table-light">
                         <tr>
                             <th>Freezer</th>

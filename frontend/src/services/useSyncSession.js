@@ -1,6 +1,5 @@
 import {useEffect, useState} from "react";
-import axios from "axios";
-import API from "./api";
+import {API} from "./api";
 
 export const useSyncSession = () => {
     const [loading, setLoading] = useState(true);

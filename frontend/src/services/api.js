@@ -1,12 +1,14 @@
 import axios from 'axios';
 
-const API_BASE =
+export const API_BASE =
     import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-const API = axios.create({
+export const API = axios.create({
     baseURL: `${API_BASE}/api`,
     withCredentials: true
 });
+console.log("API BASE USED:", API.defaults.baseURL);
+
 const redirectToLogin = () => {
     const url = `${API_BASE}/oauth2/authorization/google`;
     console.warn("Unauthorized. Redirecting to login...");

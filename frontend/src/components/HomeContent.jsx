@@ -33,7 +33,7 @@ const HomeContent = () => {
         sessionStorage.removeItem("username");
         sessionStorage.clear();
         localStorage.setItem("logout", Date.now()); // sync across tabs
-        window.location.href = "http://localhost:8000/logout";
+        window.location.href = `${import.meta.env.VITE_API_URL}/logout`;
     };
 
     return (

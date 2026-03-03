@@ -1,5 +1,6 @@
 import {useEffect, useState, useRef} from "react";
 import {useNavigate} from "react-router-dom";
+import {API} from "../services/api";
 
 const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -21,28 +22,22 @@ const Header = () => {
             let loggedIn = sessionStorage.getItem("isLoggedIn") === "true";
             let storedRole = sessionStorage.getItem("role");
 
-            // If sessionStorage missing, fetch from backend
             if (!loggedIn || !storedRole) {
                 try {
-                    const res = await fetch("http://localhost:8000/api/auth/session-user", {
-                        credentials: "include"
-                    });
+                    const res = await API.get("/auth/session-user");
+                    const data = res.data;
 
-                    if (res.ok) {
-                        const data = await res.json();
+                    if (data.isLoggedIn === "true") {
+                        sessionStorage.setItem("isLoggedIn", "true");
+                        sessionStorage.setItem("role", data.role || "");
+                        sessionStorage.setItem("username", data.username || "");
+                        sessionStorage.setItem("email", data.email || "");
 
-                        if (data.isLoggedIn === "true") {
-                            sessionStorage.setItem("isLoggedIn", "true");
-                            sessionStorage.setItem("role", data.role || "");
-                            sessionStorage.setItem("username", data.username || "");
-                            sessionStorage.setItem("email", data.email || "");
-
-                            loggedIn = true;
-                            storedRole = data.role;
-                        }
+                        loggedIn = true;
+                        storedRole = data.role;
                     }
                 } catch (err) {
-                    console.error("❌ Failed to sync session from backend", err);
+                    console.error("❌ Failed to sync session", err);
                 }
             }
 
@@ -53,11 +48,11 @@ const Header = () => {
         syncSession();
 
         // Optional: Keep watching for session changes (across tabs or async updates)
-        const interval = setInterval(syncSession, 1500);
+        // const interval = setInterval(syncSession, 1500);
         window.addEventListener("storage", syncSession);
 
         return () => {
-            clearInterval(interval);
+            // clearInterval(interval);
             window.removeEventListener("storage", syncSession);
         };
     }, []);
@@ -76,7 +71,7 @@ const Header = () => {
         sessionStorage.removeItem("role");
         sessionStorage.removeItem("username");
         sessionStorage.clear();// removes everything
-        window.location.href = "http://localhost:8000/logout";
+        window.location.href = `${import.meta.env.VITE_API_URL}/logout`;
     };
 
     return (
