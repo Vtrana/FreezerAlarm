@@ -1,8 +1,6 @@
-# Backend build stage
-# =========================
+# ---- Build stage ----
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-
 COPY pom.xml .
 
 RUN --mount=type=cache,target=/root/.m2 \
@@ -12,13 +10,10 @@ COPY src ./src
 
 RUN --mount=type=cache,target=/root/.m2 \
     mvn clean package -DskipTests
-
 RUN mkdir -p target/dependency \
  && (cd target/dependency; jar -xf ../*.jar)
 
-# =========================
-# Runtime stage
-# =========================
+# ---- Runtime stage ----
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
@@ -30,5 +25,4 @@ COPY --from=build /app/target/dependency/META-INF ./META-INF
 COPY --from=build /app/target/dependency/BOOT-INF/classes ./
 
 EXPOSE 8000
-
 ENTRYPOINT ["java", "-cp", ".:lib/*", "com.example.backend.BackendApplication"]

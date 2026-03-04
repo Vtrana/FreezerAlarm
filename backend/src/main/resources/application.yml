@@ -42,6 +42,15 @@ frontend:
 
 server:
   port: ${PORT:8000}
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        same-site: none
+        secure: true
+  tomcat:
+    remoteip:
+      protocol-header: x-forwarded-proto
 
 logging:
   level:
